@@ -14,5 +14,4 @@ services:
       - pdf
 
 networks:
-  pdf:
-    internal: true
+  pdf: {}
