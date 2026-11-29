@@ -26,9 +26,12 @@ You can put CSS in a `<style>` element and set print options with `@page`. Embed
 | `405` | The endpoint requires `POST` |
 | `413` | The request body exceeds 5 MiB |
 | `415` | The request must use the `text/html` media type |
+| `422` | The content is too wide to fit automatically |
 | `429` | The public rate or concurrency limit was reached |
 
 The public service accepts up to 10 requests per minute across all clients, with at least six seconds between admitted requests and one active render at a time. After a `429` response, wait for the interval in `Retry-After` before retrying. The rendering timeout is 10 seconds. On the public deployment, each render worker has a 384 MiB address-space limit.
+
+Print rules in the submitted CSS control page size, margins, and breaks. If the document has no `@page` rule and content would extend beyond the sheet, the renderer fits the layout to the page width while preserving pagination.
 
 ## Run locally
 

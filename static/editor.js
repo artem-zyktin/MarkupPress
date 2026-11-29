@@ -137,6 +137,10 @@ form.addEventListener('submit', async (event) => {
       showStatus('The HTML exceeds ' + limitLabel + '.', true);
       return;
     }
+    if (response.status === 422) {
+      showStatus('The layout is too wide to fit automatically. Set the page size with @page.', true);
+      return;
+    }
     if (response.status === 429) {
       const wait = Number(response.headers.get('Retry-After'));
       showStatus(Number.isInteger(wait) && wait > 0

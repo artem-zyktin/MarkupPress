@@ -3,8 +3,7 @@ from urllib.parse import urlsplit
 
 from flask import Flask, Response, abort, make_response, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
-from weasyprint import HTML
-from weasyprint.urls import URLFetcher
+from rendering import LayoutError, render_pdf
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024
@@ -65,6 +64,8 @@ def render():
     if not source.strip():
         return {'error': 'HTML must not be empty.'}, 400
 
-    fetcher = URLFetcher(allowed_protocols=('data',))
-    pdf = HTML(string=source, url_fetcher=fetcher).write_pdf()
+    try:
+        pdf = render_pdf(source)
+    except LayoutError as error:
+        return {'error': str(error)}, 422
     return Response(pdf, mimetype='application/pdf', headers={'Cache-Control': 'no-store'})
