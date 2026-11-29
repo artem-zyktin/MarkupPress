@@ -46,19 +46,18 @@ curl -fsS -X POST http://127.0.0.1:8000/render \
 
 ## Внешний API
 
-Метод `POST https://api.zyktin.com/api/render` принимает тот же HTML и возвращает PDF. Передайте токен в заголовке `Authorization: Bearer …`.
+Публичный метод `POST https://api.zyktin.com/api/render` принимает HTML в UTF-8 и возвращает PDF.
 
 ```sh
 curl -fsS -X POST https://api.zyktin.com/api/render \
   -A 'MyApp/1.0' \
-  -H "Authorization: Bearer ${PDF_API_TOKEN}" \
   -H 'Content-Type: text/html; charset=utf-8' \
   --data-binary @document.html \
   -o document.pdf
 ```
 
-Ответ `401` означает, что нужен действующий токен. При `429` подождите хотя бы время из заголовка `Retry-After` и повторите запрос. Лимит для авторизованных запросов общий, до 10 в минуту с коротким всплеском и одним активным запросом. Лимит на тело запроса — 5 МиБ. У каждого процесса рендера лимит адресного пространства 384 МиБ и таймаут Gunicorn в 30 секунд.
+Общий лимит — 10 запросов в минуту на всех клиентов. API принимает по одному запросу каждые 6 секунд и выполняет один рендер одновременно. При `429` подождите время из заголовка `Retry-After` и повторите запрос. Лимит на тело запроса — 5 МиБ. У каждого процесса рендера лимит адресного пространства 384 МиБ и таймаут Gunicorn в 10 секунд.
 
 Укажите в `User-Agent` имя клиентского приложения. Cloudflare может вернуть `403` с кодом `1010` для стандартного `Python-urllib`.
 
-На сервере внешний профиль запускается командой `docker compose -f compose.yaml -f compose.public.yaml up -d --build --wait`. Nginx читает правило для заголовка из `.secrets/pdf-api-auth.conf`. Исходный токен хранится с правами `0600` в `.secrets/pdf-api-token`. Точка входа Caddy описана в `deploy/Caddyfile.api`. Она использует набор сетей из [списка Cloudflare](https://www.cloudflare.com/ips/) в `/config/pdf-api-cloudflare.caddy`.
+На сервере внешний профиль запускается командой `docker compose -f compose.yaml -f compose.public.yaml up -d --build --wait`. Точка входа Caddy описана в `deploy/Caddyfile.api`. Она использует набор сетей из [списка Cloudflare](https://www.cloudflare.com/ips/) в `/config/pdf-api-cloudflare.caddy`.

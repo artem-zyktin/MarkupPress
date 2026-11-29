@@ -16,8 +16,6 @@ services:
       - "127.0.0.1:8001:8080"
     volumes:
       - ./deploy/pdf-api.conf:/etc/nginx/conf.d/default.conf:ro
-    secrets:
-      - pdf-api-auth
     networks:
       - pdf
     depends_on:
@@ -28,7 +26,3 @@ services:
       options:
         max-size: "5m"
         max-file: "2"
-
-secrets:
-  pdf-api-auth:
-    file: ./.secrets/pdf-api-auth.conf
