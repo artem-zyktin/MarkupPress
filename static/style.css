@@ -196,13 +196,18 @@ body { margin: 0; }
 }
 .api-content .api-public { margin-top: 8px; font-size: .875rem; overflow-wrap: anywhere; }
 
-.author-credit {
+.page-footer {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   margin-top: 16px;
-  text-align: end;
   color: var(--muted);
   font-size: .75rem;
+  line-height: 1.5;
 }
-.author-credit a { color: inherit; text-underline-offset: 2px; }
+.page-footer p { margin: 0; }
+.page-footer a { margin-inline-start: auto; color: inherit; text-underline-offset: 2px; }
 
 @media (max-width: 900px) {
   .workspace { width: min(100% - 32px, 740px); }

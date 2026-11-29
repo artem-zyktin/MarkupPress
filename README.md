@@ -4,7 +4,7 @@ Convert HTML to PDF from the [web editor](https://zyktin.com/pdf-render) or thro
 
 ## Web editor
 
-Paste HTML, upload a UTF-8 HTML file, or start with the built-in example. Select **Создать PDF** (Create PDF) to preview the result and download it. The editor and API clients share the public rate limit.
+Paste HTML, upload a UTF-8 HTML file, or start with the built-in example. Select **Create PDF** to preview and download it. The editor and API clients share the public rate limit.
 
 ## Public API
 
@@ -56,4 +56,4 @@ The Caddy configuration is in [deploy/Caddyfile.api](deploy/Caddyfile.api). Defi
 
 ## License
 
-[MIT](LICENSE)
+The software is licensed under the [BSD 3-Clause License](LICENSE). See [NOTICE](NOTICE) for generated documents.

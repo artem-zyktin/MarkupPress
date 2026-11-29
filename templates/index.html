@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,7 +14,7 @@
     <header class="intro">
       <h1>HTML <span class="arrow">→</span> PDF</h1>
       <div class="intro-links">
-        <p>Вставьте HTML или загрузите файл, чтобы создать PDF.</p>
+        <p>Paste HTML or upload an HTML file to create a PDF.</p>
         <a id="show-api" href="#api">API <span aria-hidden="true">↓</span></a>
       </div>
     </header>
@@ -22,87 +22,88 @@
     <div class="panels">
       <form class="panel source-panel" id="editor" data-render-url="{{ render_url }}" data-max-bytes="{{ max_bytes }}">
         <div class="panel-header">
-          <h2><label for="source">Исходный HTML</label></h2>
+          <h2><label for="source">Source HTML</label></h2>
           <div class="actions">
-            <button id="load-example" class="button button-quiet" type="button">Пример</button>
-            <button id="choose-file" class="button button-secondary" type="button">Открыть файл</button>
+            <button id="load-example" class="button button-quiet" type="button">Example</button>
+            <button id="choose-file" class="button button-secondary" type="button">Open file</button>
             <input id="file" type="file" accept=".html,.htm,text/html" hidden>
           </div>
         </div>
-        <textarea id="source" aria-describedby="source-size" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Вставьте HTML…"></textarea>
+        <textarea id="source" aria-describedby="source-size" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste HTML…"></textarea>
         <div class="panel-footer">
           <span id="source-size" class="file-size"></span>
-          <button id="generate" class="button button-primary" type="submit">Создать PDF <span aria-hidden="true">↗</span></button>
+          <button id="generate" class="button button-primary" type="submit">Create PDF <span aria-hidden="true">↗</span></button>
           <p id="status" class="status" role="status" aria-atomic="true"></p>
         </div>
       </form>
 
       <section class="panel preview-panel" aria-labelledby="preview-title">
         <div class="panel-header">
-          <h2 id="preview-title">Предпросмотр</h2>
+          <h2 id="preview-title">Preview</h2>
           <div id="pdf-actions" class="actions" hidden>
-            <a id="open-pdf" class="button button-quiet" target="_blank" rel="noopener">Открыть PDF</a>
-            <a id="download" class="button button-secondary" download="document.pdf">Скачать PDF</a>
+            <a id="open-pdf" class="button button-quiet" target="_blank" rel="noopener">Open PDF</a>
+            <a id="download" class="button button-secondary" download="document.pdf">Download PDF</a>
           </div>
         </div>
         <div class="preview-body">
           <div id="placeholder" class="placeholder">
             <span class="paper" aria-hidden="true"><i></i></span>
-            <p id="preview-message">Здесь появится готовый документ</p>
+            <p id="preview-message">Your PDF will appear here.</p>
           </div>
-          <iframe id="preview" title="Предпросмотр PDF" hidden></iframe>
+          <iframe id="preview" title="PDF preview" hidden></iframe>
         </div>
       </section>
     </div>
 
     <details class="api-panel" id="api">
-      <summary>Вызов через API <code>POST {{ render_path }}</code></summary>
+      <summary>API request <code>POST {{ render_path }}</code></summary>
       <div class="api-content">
-        <p>Пример отправляет <code>document.html</code> и сохраняет ответ в <code>document.pdf</code>.</p>
+        <p>This example sends <code>document.html</code> and saves the response as <code>document.pdf</code>.</p>
         <pre id="api-example" hidden><code id="api-command"></code></pre>
         <div class="api-actions">
-          <button id="copy-api-command" class="button button-secondary" type="button" hidden>Скопировать команду</button>
+          <button id="copy-api-command" class="button button-secondary" type="button" hidden>Copy command</button>
           <span id="api-status" role="status"></span>
         </div>
         <div class="api-reference">
           <div>
-            <h2>Запрос</h2>
+            <h2>Request</h2>
             <dl>
               <dt><code>Content-Type</code></dt>
               <dd><code>text/html; charset=utf-8</code></dd>
-              <dt>Тело</dt>
-              <dd>HTML в UTF-8, до {{ max_bytes // 1048576 }} МиБ.</dd>
+              <dt>Body</dt>
+              <dd>UTF-8 HTML, up to {{ max_bytes // 1048576 }} MiB.</dd>
             </dl>
           </div>
           <div>
-            <h2>Ответы</h2>
+            <h2>Responses</h2>
             <dl>
               <dt><code>200</code></dt>
-              <dd>PDF в теле ответа с типом <code>application/pdf</code>.</dd>
+              <dd>PDF in the response body with type <code>application/pdf</code>.</dd>
               <dt><code>400</code></dt>
-              <dd>Пустой HTML или неверная кодировка.</dd>
+              <dd>Empty HTML or invalid UTF-8.</dd>
               <dt><code>405</code></dt>
-              <dd>Метод для этого пути не поддерживается.</dd>
+              <dd>HTTP method not supported for this path.</dd>
               <dt><code>413</code></dt>
-              <dd>Превышен лимит размера запроса.</dd>
+              <dd>Request body exceeds the size limit.</dd>
               <dt><code>415</code></dt>
-              <dd>Ожидается тип содержимого <code>text/html</code>.</dd>
+              <dd>The request must use <code>text/html</code>.</dd>
             </dl>
-            <p class="api-error">Ответы с ошибками содержат поле <code>error</code> в JSON.</p>
+            <p class="api-error">JSON error responses include an <code>error</code> field.</p>
           </div>
         </div>
         {% if not public %}
-        <p class="api-health">Для проверки доступности используйте <code>GET {{ url_for('health') }}</code>. Ответ <code>{"status":"ok"}</code>.</p>
+        <p class="api-health">Use <code>GET {{ url_for('health') }}</code> to check availability. It returns <code>{"status":"ok"}</code>.</p>
         {% endif %}
         {% if public_api_url %}
-        <p class="api-public">Публичный <code>POST {{ public_api_url }}</code> принимает до 10 запросов в минуту на всех клиентов. При ответе <code>429</code> повторите запрос через 6 секунд.</p>
-        <p class="api-public">В программном клиенте укажите <code>User-Agent</code> с именем приложения, например <code>MyApp/1.0</code>.</p>
+        <p class="api-public">The public <code>POST {{ public_api_url }}</code> accepts up to 10 requests per minute across all clients. If you receive <code>429</code>, wait 6 seconds before retrying.</p>
+        <p class="api-public">When calling the API from code, set a descriptive <code>User-Agent</code> such as <code>MyApp/1.0</code>.</p>
         {% endif %}
       </div>
     </details>
 
-    <noscript>Включите JavaScript для предпросмотра, скачивания PDF и примера команды API.</noscript>
-    <footer class="author-credit">
+    <noscript>Enable JavaScript to preview and download PDFs and view the API command.</noscript>
+    <footer class="page-footer">
+      <p>You retain any rights you have in your HTML and generated PDFs. The service operator claims no ownership of them. Third-party rights still apply.</p>
       <a href="https://zyktin.com/" rel="author">Artem Zyktin</a>
     </footer>
   </main>

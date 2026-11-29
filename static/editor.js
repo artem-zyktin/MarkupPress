@@ -1,17 +1,17 @@
 const example = `<!doctype html>
-<html lang="ru">
+<html lang="en">
 <meta charset="utf-8">
-<title>Пример документа</title>
+<title>Sample document</title>
 <style>
   @page { size: A4; margin: 22mm; }
   body { font: 12pt/1.55 "DejaVu Sans", sans-serif; color: #222125; }
   h1 { font-size: 28pt; line-height: 1.1; }
   hr { border: 0; border-top: 2pt solid #a23d28; }
 </style>
-<h1>Пример документа</h1>
+<h1>Sample document</h1>
 <hr>
-<p>Этот PDF создан из HTML.</p>
-<p>Измените текст и стили, чтобы оформить свой документ.</p>
+<p>This PDF was created from HTML.</p>
+<p>Edit the text and styles to make your own document.</p>
 </html>
 `;
 
@@ -36,8 +36,8 @@ const apiStatus = document.querySelector('#api-status');
 const maxBytes = Number(form.dataset.maxBytes);
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
-const sizeFormat = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
-const limitLabel = sizeFormat.format(maxBytes / 1048576) + ' МиБ';
+const sizeFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
+const limitLabel = sizeFormat.format(maxBytes / 1048576) + ' MiB';
 
 let pdfUrl;
 let downloadName = 'document.pdf';
@@ -55,7 +55,7 @@ function setBusy(busy) {
 }
 
 function sourceChanged() {
-  size.textContent = sizeFormat.format(encoder.encode(source.value).length) + ' Б / ' + limitLabel;
+  size.textContent = sizeFormat.format(encoder.encode(source.value).length) + ' B / ' + limitLabel;
   showStatus('');
 
   if (pdfUrl) {
@@ -89,7 +89,7 @@ fileInput.addEventListener('change', async () => {
   if (!file) return;
 
   if (file.size > maxBytes) {
-    showStatus('Выберите файл размером до ' + limitLabel + '.', true);
+    showStatus('Choose a file no larger than ' + limitLabel + '.', true);
     return;
   }
 
@@ -100,10 +100,10 @@ fileInput.addEventListener('change', async () => {
     try {
       useSource(decoder.decode(bytes), filename + '.pdf');
     } catch {
-      showStatus('Сохраните HTML-файл в кодировке UTF-8 и откройте его снова.', true);
+      showStatus('Save the HTML file as UTF-8 and open it again.', true);
     }
   } catch {
-    showStatus('Не удалось прочитать файл.', true);
+    showStatus('Could not read the file.', true);
   } finally {
     setBusy(false);
   }
@@ -115,18 +115,18 @@ form.addEventListener('submit', async (event) => {
 
   const html = source.value;
   if (!html.trim()) {
-    showStatus('Вставьте HTML или откройте файл.', true);
+    showStatus('Paste HTML or open a file.', true);
     source.focus();
     return;
   }
   if (encoder.encode(html).length > maxBytes) {
-    showStatus('Размер HTML превышает ' + limitLabel + '.', true);
+    showStatus('The HTML exceeds ' + limitLabel + '.', true);
     return;
   }
 
   setBusy(true);
-  previewMessage.textContent = 'Создаём PDF…';
-  showStatus('Создаём PDF…');
+  previewMessage.textContent = 'Creating PDF…';
+  showStatus('Creating PDF…');
   try {
     const response = await fetch(form.dataset.renderUrl, {
       method: 'POST',
@@ -134,18 +134,18 @@ form.addEventListener('submit', async (event) => {
       body: html,
     });
     if (response.status === 413) {
-      showStatus('Размер HTML превышает ' + limitLabel + '.', true);
+      showStatus('The HTML exceeds ' + limitLabel + '.', true);
       return;
     }
     if (response.status === 429) {
       const wait = Number(response.headers.get('Retry-After'));
       showStatus(Number.isInteger(wait) && wait > 0
-        ? 'Сервис занят. Повторите через ' + wait + ' сек.'
-        : 'Сервис занят. Повторите через несколько секунд.', true);
+        ? 'Service busy. Try again in ' + wait + ' seconds.'
+        : 'Service busy. Try again in a few seconds.', true);
       return;
     }
     if (!response.ok || response.headers.get('Content-Type')?.split(';')[0] !== 'application/pdf') {
-      showStatus('Сервер не смог создать PDF. Проверьте HTML и попробуйте снова.', true);
+      showStatus('Could not create the PDF. Check the HTML and try again.', true);
       return;
     }
 
@@ -159,11 +159,11 @@ form.addEventListener('submit', async (event) => {
     preview.hidden = false;
     pdfActions.hidden = false;
     placeholder.hidden = true;
-    showStatus('PDF готов.');
+    showStatus('PDF ready.');
   } catch {
-    showStatus('Не удалось получить PDF. Проверьте соединение и повторите попытку.', true);
+    showStatus('Could not download the PDF. Check your connection and try again.', true);
   } finally {
-    previewMessage.textContent = 'Здесь появится готовый документ';
+    previewMessage.textContent = 'Your PDF will appear here.';
     setBusy(false);
   }
 });
@@ -181,13 +181,13 @@ document.querySelector('#show-api').addEventListener('click', () => {
 copyApiCommand.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(apiCommand.textContent);
-    apiStatus.textContent = 'Команда скопирована.';
+    apiStatus.textContent = 'Command copied.';
   } catch {
     const range = document.createRange();
     range.selectNodeContents(apiCommand);
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    apiStatus.textContent = 'Команда выделена. Скопируйте её вручную.';
+    apiStatus.textContent = 'Command selected. Copy it manually.';
   }
 });
