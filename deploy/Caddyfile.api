@@ -3,12 +3,12 @@
 
     @pdfEditor {
         method GET HEAD
-        path /pdf-render /pdf-render/static/editor.js /pdf-render/static/style.css
+        path /pdf-render /pdf-render/static/editor.js /pdf-render/static/style.css /pdf-render/static/favicon.png
     }
     reverse_proxy @pdfEditor 127.0.0.1:8001
 }
 
-api.zyktin.com {
+pdf.zyktin.com {
     import /config/pdf-api-cloudflare.caddy
 
     @pdfPreflight {

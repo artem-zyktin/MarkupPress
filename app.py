@@ -40,7 +40,7 @@ def index():
         render_path=render_path,
     ))
     response.headers['Content-Security-Policy'] = (
-        "default-src 'none'; script-src 'self'; style-src 'self'; "
+        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
         f"connect-src {connect_sources}; "
         "frame-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     )

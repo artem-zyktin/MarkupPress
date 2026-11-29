@@ -1,59 +1,59 @@
 # PDF Render
 
-Сервис превращает HTML в PDF через WeasyPrint. Документы возвращаются в теле ответа.
+Convert HTML to PDF from the [web editor](https://zyktin.com/pdf-render) or through the public HTTP API.
 
-## Запуск на сервере
+## Web editor
 
-```sh
-docker compose up --build -d --wait
-curl -fsS http://127.0.0.1:8000/health
-```
+Paste HTML, upload a UTF-8 HTML file, or start with the built-in example. Select **Создать PDF** (Create PDF) to preview the result and download it. The editor and API clients share the public rate limit.
 
-Compose публикует порт на loopback сервера. Сервис подключён к отдельной bridge-сети `pdf`. Если вызывающий бэкенд тоже работает в Docker, подключите оба сервиса к одной сети и вызывайте `http://pdf-render:8000/render`. В этом случае публикацию порта можно убрать.
+## Public API
 
-## Веб-интерфейс
+Send raw UTF-8 HTML to `POST https://pdf.zyktin.com/api/render` with `Content-Type: text/html; charset=utf-8`. The service returns the PDF in the response body.
 
-Откройте [веб-интерфейс](https://zyktin.com/pdf-render), вставьте HTML или загрузите файл `.html` в UTF-8. Для проверки можно загрузить встроенный пример. Нажмите «Создать PDF», затем просмотрите или скачайте результат. Страница отправляет HTML в публичный API и использует общий с ним лимит.
-
-Локальный интерфейс на Pi доступен по `http://127.0.0.1:8000/`.
-
-## Вызов через API
-
-Метод `POST /render` принимает HTML в теле запроса. Укажите заголовок `Content-Type: text/html; charset=utf-8`. Максимальный размер тела запроса — 5 МиБ. В разделе «Вызов через API» на веб-странице можно скопировать команду для текущего адреса.
-
-```sh
-curl -fsS -X POST http://127.0.0.1:8000/render \
-  -H 'Content-Type: text/html; charset=utf-8' \
-  --data-binary @document.html \
-  -o document.pdf
-```
-
-| Код | Ответ |
-| --- | --- |
-| `200` | PDF в теле ответа с типом `application/pdf` |
-| `400` | Пустой HTML или неверная кодировка |
-| `405` | Метод для этого пути не поддерживается |
-| `413` | Превышен лимит размера запроса |
-| `415` | Ожидается тип содержимого `text/html` |
-
-Ответы с ошибками содержат поле `error` в JSON. Для проверки доступности используйте `GET /health`. Он возвращает `200` и JSON `{"status":"ok"}`.
-
-Стили можно передать в `<style>`, параметры печати — в `@page`, изображения и дополнительные шрифты — через `data:`. Загрузка ресурсов по сети и из файловой системы отключена. Для кириллицы в образе установлен DejaVu.
-
-## Внешний API
-
-Публичный метод `POST https://api.zyktin.com/api/render` принимает HTML в UTF-8 и возвращает PDF.
-
-```sh
-curl -fsS -X POST https://api.zyktin.com/api/render \
+~~~sh
+curl -fsS -X POST 'https://pdf.zyktin.com/api/render' \
   -A 'MyApp/1.0' \
   -H 'Content-Type: text/html; charset=utf-8' \
   --data-binary @document.html \
   -o document.pdf
-```
+~~~
 
-Общий лимит — 10 запросов в минуту на всех клиентов. API принимает по одному запросу каждые 6 секунд и выполняет один рендер одновременно. При `429` подождите время из заголовка `Retry-After` и повторите запрос. Лимит на тело запроса — 5 МиБ. У каждого процесса рендера лимит адресного пространства 384 МиБ и таймаут Gunicorn в 10 секунд.
+You can put CSS in a `<style>` element and set print options with `@page`. Embed images and fonts as `data:` URLs. The renderer accepts embedded assets and blocks network and filesystem resource loading. The Docker image includes DejaVu fonts with Cyrillic coverage.
 
-Укажите в `User-Agent` имя клиентского приложения. Cloudflare может вернуть `403` с кодом `1010` для стандартного `Python-urllib`.
+| Status | Meaning |
+| --- | --- |
+| `200` | PDF in the response body with media type `application/pdf` |
+| `400` | Empty HTML or invalid UTF-8 |
+| `405` | The endpoint requires `POST` |
+| `413` | The request body exceeds 5 MiB |
+| `415` | The request must use the `text/html` media type |
+| `429` | The public rate or concurrency limit was reached |
 
-На сервере внешний профиль запускается командой `docker compose -f compose.yaml -f compose.public.yaml up -d --build --wait`. В `deploy/Caddyfile.api` описаны публичный API и конфигурация страницы `pdf-editor`, которая подключается директивой `import pdf-editor` в блоке `zyktin.com`. Caddy принимает запросы к API от [сетей Cloudflare](https://www.cloudflare.com/ips/) из `/config/pdf-api-cloudflare.caddy` и разрешает браузеру читать ответы API со страницы `https://zyktin.com`.
+The public service accepts up to 10 requests per minute across all clients, with at least six seconds between admitted requests and one active render at a time. After a `429` response, wait for the interval in `Retry-After` before retrying. The rendering timeout is 10 seconds. On the public deployment, each render worker has a 384 MiB address-space limit.
+
+Set a descriptive `User-Agent` header when integrating from a script or HTTP library. The edge may reject default clients such as `Python-urllib`.
+
+## Run locally
+
+Install Docker with Compose and run the following commands from the project directory.
+
+~~~sh
+docker compose up --build -d --wait
+curl -fsS http://127.0.0.1:8000/health
+~~~
+
+Open `http://127.0.0.1:8000/` for the local editor. Send test render requests to `POST http://127.0.0.1:8000/render`. A service on the same Docker network can call `http://pdf-render:8000/render`.
+
+## Public deployment
+
+~~~sh
+docker compose -f compose.yaml -f compose.public.yaml up -d --build --wait
+~~~
+
+The public API uses a Cloudflare-proxied DNS record. Caddy routes the API to the Nginx gateway on loopback. Nginx enforces rate, concurrency, and upload limits before forwarding requests to the renderer. Caddy also routes the editor on the main site, and the browser sends render requests to the public API.
+
+The Caddy configuration is in [deploy/Caddyfile.api](deploy/Caddyfile.api). Define the `pdf-editor` snippet before importing it in the editor site's Caddy block. The API host uses `/config/pdf-api-cloudflare.caddy` for its allowed source addresses and allows browser requests from `https://zyktin.com`. [Cloudflare network ranges](https://www.cloudflare.com/ips/)
+
+## License
+
+[MIT](LICENSE)

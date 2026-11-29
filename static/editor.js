@@ -10,7 +10,7 @@ const example = `<!doctype html>
 </style>
 <h1>Пример документа</h1>
 <hr>
-<p>Этот PDF создан из HTML с помощью WeasyPrint.</p>
+<p>Этот PDF создан из HTML.</p>
 <p>Измените текст и стили, чтобы оформить свой документ.</p>
 </html>
 `;

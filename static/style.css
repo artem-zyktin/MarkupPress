@@ -196,6 +196,14 @@ body { margin: 0; }
 }
 .api-content .api-public { margin-top: 8px; font-size: .875rem; overflow-wrap: anywhere; }
 
+.author-credit {
+  margin-top: 16px;
+  text-align: end;
+  color: var(--muted);
+  font-size: .75rem;
+}
+.author-credit a { color: inherit; text-underline-offset: 2px; }
+
 @media (max-width: 900px) {
   .workspace { width: min(100% - 32px, 740px); }
   .panels { grid-template-columns: minmax(0, 1fr); }

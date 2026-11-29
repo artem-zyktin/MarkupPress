@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HTML → PDF</title>
   {% set asset_prefix = '/pdf-render' if public else '' %}
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ asset_prefix }}{{ url_for('static', filename='favicon.png') }}">
   <link rel="stylesheet" href="{{ asset_prefix }}{{ url_for('static', filename='style.css') }}">
   <script src="{{ asset_prefix }}{{ url_for('static', filename='editor.js') }}" defer></script>
 </head>
@@ -101,6 +102,9 @@
     </details>
 
     <noscript>Включите JavaScript для предпросмотра, скачивания PDF и примера команды API.</noscript>
+    <footer class="author-credit">
+      <a href="https://zyktin.com/" rel="author">Artem Zyktin</a>
+    </footer>
   </main>
 </body>
 </html>
