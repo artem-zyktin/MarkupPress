@@ -137,6 +137,13 @@ form.addEventListener('submit', async (event) => {
       showStatus('Размер HTML превышает ' + limitLabel + '.', true);
       return;
     }
+    if (response.status === 429) {
+      const wait = Number(response.headers.get('Retry-After'));
+      showStatus(Number.isInteger(wait) && wait > 0
+        ? 'Сервис занят. Повторите через ' + wait + ' сек.'
+        : 'Сервис занят. Повторите через несколько секунд.', true);
+      return;
+    }
     if (!response.ok || response.headers.get('Content-Type')?.split(';')[0] !== 'application/pdf') {
       showStatus('Сервер не смог создать PDF. Проверьте HTML и попробуйте снова.', true);
       return;

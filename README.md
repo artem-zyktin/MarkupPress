@@ -1,6 +1,6 @@
 # PDF Render
 
-Внутренний HTTP-сервис превращает готовый HTML в PDF через WeasyPrint. Документы возвращаются в теле ответа.
+Сервис превращает HTML в PDF через WeasyPrint. Документы возвращаются в теле ответа.
 
 ## Запуск на сервере
 
@@ -13,13 +13,9 @@ Compose публикует порт на loopback сервера. Сервис �
 
 ## Веб-интерфейс
 
-На сервере откройте `http://127.0.0.1:8000/`. С другого компьютера пробросьте порт через SSH, указав свой логин и адрес сервера.
+Откройте [веб-интерфейс](https://zyktin.com/pdf-render), вставьте HTML или загрузите файл `.html` в UTF-8. Для проверки можно загрузить встроенный пример. Нажмите «Создать PDF», затем просмотрите или скачайте результат. Страница отправляет HTML в публичный API и использует общий с ним лимит.
 
-```sh
-ssh -N -L 127.0.0.1:18000:127.0.0.1:8000 user@pi.local
-```
-
-Откройте `http://127.0.0.1:18000/` и вставьте HTML или загрузите файл `.html` в UTF-8. Нажмите «Создать PDF». Результат можно просмотреть и скачать. Для проверки можно загрузить встроенный пример.
+Локальный интерфейс на Pi доступен по `http://127.0.0.1:8000/`.
 
 ## Вызов через API
 
@@ -60,4 +56,4 @@ curl -fsS -X POST https://api.zyktin.com/api/render \
 
 Укажите в `User-Agent` имя клиентского приложения. Cloudflare может вернуть `403` с кодом `1010` для стандартного `Python-urllib`.
 
-На сервере внешний профиль запускается командой `docker compose -f compose.yaml -f compose.public.yaml up -d --build --wait`. Точка входа Caddy описана в `deploy/Caddyfile.api`. Она использует набор сетей из [списка Cloudflare](https://www.cloudflare.com/ips/) в `/config/pdf-api-cloudflare.caddy`.
+На сервере внешний профиль запускается командой `docker compose -f compose.yaml -f compose.public.yaml up -d --build --wait`. В `deploy/Caddyfile.api` описаны публичный API и конфигурация страницы `pdf-editor`, которая подключается директивой `import pdf-editor` в блоке `zyktin.com`. Caddy принимает запросы к API от [сетей Cloudflare](https://www.cloudflare.com/ips/) из `/config/pdf-api-cloudflare.caddy` и разрешает браузеру читать ответы API со страницы `https://zyktin.com`.

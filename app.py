@@ -1,6 +1,7 @@
 from os import getenv
+from urllib.parse import urlsplit
 
-from flask import Flask, Response, make_response, render_template, request
+from flask import Flask, Response, abort, make_response, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
 from weasyprint import HTML
 from weasyprint.urls import URLFetcher
@@ -15,14 +16,32 @@ def http_error(error):
 
 
 @app.get('/')
+@app.get('/pdf-render')
 def index():
+    public_api_url = getenv('PDF_PUBLIC_API_URL')
+    public = request.path == '/pdf-render'
+    render_url = url_for('render')
+    render_path = render_url
+    connect_sources = "'self'"
+    if public:
+        if not public_api_url:
+            abort(404)
+        public_endpoint = urlsplit(public_api_url)
+        render_url = public_api_url
+        render_path = public_endpoint.path
+        connect_sources += f' {public_endpoint.scheme}://{public_endpoint.netloc}'
+
     response = make_response(render_template(
         'index.html',
         max_bytes=app.config['MAX_CONTENT_LENGTH'],
-        public_api_url=getenv('PDF_PUBLIC_API_URL'),
+        public=public,
+        public_api_url=public_api_url,
+        render_url=render_url,
+        render_path=render_path,
     ))
     response.headers['Content-Security-Policy'] = (
-        "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+        "default-src 'none'; script-src 'self'; style-src 'self'; "
+        f"connect-src {connect_sources}; "
         "frame-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     )
     return response

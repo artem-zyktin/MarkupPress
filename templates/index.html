@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HTML → PDF</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <script src="{{ url_for('static', filename='editor.js') }}" defer></script>
+  {% set asset_prefix = '/pdf-render' if public else '' %}
+  <link rel="stylesheet" href="{{ asset_prefix }}{{ url_for('static', filename='style.css') }}">
+  <script src="{{ asset_prefix }}{{ url_for('static', filename='editor.js') }}" defer></script>
 </head>
 <body>
   <main class="workspace">
@@ -18,7 +19,7 @@
     </header>
 
     <div class="panels">
-      <form class="panel source-panel" id="editor" data-render-url="{{ url_for('render') }}" data-max-bytes="{{ max_bytes }}">
+      <form class="panel source-panel" id="editor" data-render-url="{{ render_url }}" data-max-bytes="{{ max_bytes }}">
         <div class="panel-header">
           <h2><label for="source">Исходный HTML</label></h2>
           <div class="actions">
@@ -54,7 +55,7 @@
     </div>
 
     <details class="api-panel" id="api">
-      <summary>Вызов через API <code>POST {{ url_for('render') }}</code></summary>
+      <summary>Вызов через API <code>POST {{ render_path }}</code></summary>
       <div class="api-content">
         <p>Пример отправляет <code>document.html</code> и сохраняет ответ в <code>document.pdf</code>.</p>
         <pre id="api-example" hidden><code id="api-command"></code></pre>
@@ -89,7 +90,9 @@
             <p class="api-error">Ответы с ошибками содержат поле <code>error</code> в JSON.</p>
           </div>
         </div>
+        {% if not public %}
         <p class="api-health">Для проверки доступности используйте <code>GET {{ url_for('health') }}</code>. Ответ <code>{"status":"ok"}</code>.</p>
+        {% endif %}
         {% if public_api_url %}
         <p class="api-public">Публичный <code>POST {{ public_api_url }}</code> принимает до 10 запросов в минуту на всех клиентов. При ответе <code>429</code> повторите запрос через 6 секунд.</p>
         <p class="api-public">В программном клиенте укажите <code>User-Agent</code> с именем приложения, например <code>MyApp/1.0</code>.</p>
