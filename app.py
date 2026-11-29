@@ -1,3 +1,5 @@
+from os import getenv
+
 from flask import Flask, Response, make_response, render_template, request
 from werkzeug.exceptions import HTTPException
 from weasyprint import HTML
@@ -14,7 +16,11 @@ def http_error(error):
 
 @app.get('/')
 def index():
-    response = make_response(render_template('index.html', max_bytes=app.config['MAX_CONTENT_LENGTH']))
+    response = make_response(render_template(
+        'index.html',
+        max_bytes=app.config['MAX_CONTENT_LENGTH'],
+        public_api_url=getenv('PDF_PUBLIC_API_URL'),
+    ))
     response.headers['Content-Security-Policy'] = (
         "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
         "frame-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"

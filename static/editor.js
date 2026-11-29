@@ -164,7 +164,7 @@ form.addEventListener('submit', async (event) => {
 useSource(example);
 
 const renderUrl = new URL(form.dataset.renderUrl, window.location.href).href.replaceAll("'", "%27");
-apiCommand.textContent = `curl -fsS '${renderUrl}' -H "Content-Type: text/html; charset=utf-8" --data-binary "@document.html" -o "document.pdf"`;
+apiCommand.textContent = `curl -fsS -X POST '${renderUrl}' -H "Content-Type: text/html; charset=utf-8" --data-binary "@document.html" -o "document.pdf"`;
 apiExample.hidden = false;
 copyApiCommand.hidden = false;
 

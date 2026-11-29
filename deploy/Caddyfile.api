@@ -1,0 +1,9 @@
+api.zyktin.com {
+    import /config/pdf-api-cloudflare.caddy
+
+    route {
+        respond @outside_cloudflare 403
+        reverse_proxy /api/render 127.0.0.1:8001
+        respond 404
+    }
+}

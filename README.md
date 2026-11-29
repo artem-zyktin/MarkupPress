@@ -23,15 +23,39 @@ ssh -N -L 127.0.0.1:18000:127.0.0.1:8000 user@pi.local
 
 ## Вызов через API
 
-Сохраните HTML в UTF-8 в `document.html` и отправьте его в `POST /render`. В разделе «Вызов через API» на веб-странице можно скопировать команду для текущего адреса, в том числе для порта SSH-туннеля.
+Метод `POST /render` принимает HTML в теле запроса. Укажите заголовок `Content-Type: text/html; charset=utf-8`. Максимальный размер тела запроса — 5 МиБ. В разделе «Вызов через API» на веб-странице можно скопировать команду для текущего адреса.
 
 ```sh
-curl -fsS http://127.0.0.1:8000/render \
+curl -fsS -X POST http://127.0.0.1:8000/render \
   -H 'Content-Type: text/html; charset=utf-8' \
   --data-binary @document.html \
   -o document.pdf
 ```
 
-Успешный ответ содержит `application/pdf`. Объём запроса ограничен 5 МиБ. Пустой HTML или неверная кодировка дают `400`, превышение лимита — `413`, другой тип содержимого — `415`.
+| Код | Ответ |
+| --- | --- |
+| `200` | PDF в теле ответа с типом `application/pdf` |
+| `400` | Пустой HTML или неверная кодировка |
+| `405` | Метод для этого пути не поддерживается |
+| `413` | Превышен лимит размера запроса |
+| `415` | Ожидается тип содержимого `text/html` |
+
+Ответы с ошибками содержат поле `error` в JSON. Для проверки доступности используйте `GET /health`. Он возвращает `200` и JSON `{"status":"ok"}`.
 
 Стили можно передать в `<style>`, параметры печати — в `@page`, изображения и дополнительные шрифты — через `data:`. Загрузка ресурсов по сети и из файловой системы отключена. Для кириллицы в образе установлен DejaVu.
+
+## Внешний API
+
+Метод `POST https://api.zyktin.com/api/render` принимает тот же HTML и возвращает PDF. Передайте токен в заголовке `Authorization: Bearer …`.
+
+```sh
+curl -fsS -X POST https://api.zyktin.com/api/render \
+  -H "Authorization: Bearer ${PDF_API_TOKEN}" \
+  -H 'Content-Type: text/html; charset=utf-8' \
+  --data-binary @document.html \
+  -o document.pdf
+```
+
+Ответ `401` означает, что нужен действующий токен. При `429` подождите хотя бы время из заголовка `Retry-After` и повторите запрос. Лимит для авторизованных запросов общий, до 10 в минуту с коротким всплеском и одним активным запросом. Лимит на тело запроса — 5 МиБ.
+
+На сервере внешний профиль запускается командой `docker compose -f compose.yaml -f compose.public.yaml up -d --build --wait`. Nginx читает правило для заголовка из `.secrets/pdf-api-auth.conf`. Исходный токен хранится с правами `0600` в `.secrets/pdf-api-token`. Точка входа Caddy описана в `deploy/Caddyfile.api`. Она использует набор сетей из [списка Cloudflare](https://www.cloudflare.com/ips/) в `/config/pdf-api-cloudflare.caddy`.

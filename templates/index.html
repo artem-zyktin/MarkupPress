@@ -56,13 +56,43 @@
     <details class="api-panel" id="api">
       <summary>Вызов через API <code>POST {{ url_for('render') }}</code></summary>
       <div class="api-content">
-        <p>Отправьте содержимое <code>document.html</code> в UTF-8. Ответ <code>application/pdf</code> сохранится в <code>document.pdf</code>.</p>
+        <p>Пример отправляет <code>document.html</code> и сохраняет ответ в <code>document.pdf</code>.</p>
         <pre id="api-example" hidden><code id="api-command"></code></pre>
         <div class="api-actions">
           <button id="copy-api-command" class="button button-secondary" type="button" hidden>Скопировать команду</button>
           <span id="api-status" role="status"></span>
         </div>
-        <p class="api-note">Если PowerShell распознаёт <code>curl</code> как псевдоним, используйте <code>curl.exe</code>.</p>
+        <div class="api-reference">
+          <div>
+            <h2>Запрос</h2>
+            <dl>
+              <dt><code>Content-Type</code></dt>
+              <dd><code>text/html; charset=utf-8</code></dd>
+              <dt>Тело</dt>
+              <dd>HTML в UTF-8, до {{ max_bytes // 1048576 }} МиБ.</dd>
+            </dl>
+          </div>
+          <div>
+            <h2>Ответы</h2>
+            <dl>
+              <dt><code>200</code></dt>
+              <dd>PDF в теле ответа с типом <code>application/pdf</code>.</dd>
+              <dt><code>400</code></dt>
+              <dd>Пустой HTML или неверная кодировка.</dd>
+              <dt><code>405</code></dt>
+              <dd>Метод для этого пути не поддерживается.</dd>
+              <dt><code>413</code></dt>
+              <dd>Превышен лимит размера запроса.</dd>
+              <dt><code>415</code></dt>
+              <dd>Ожидается тип содержимого <code>text/html</code>.</dd>
+            </dl>
+            <p class="api-error">Ответы с ошибками содержат поле <code>error</code> в JSON.</p>
+          </div>
+        </div>
+        <p class="api-health">Для проверки доступности используйте <code>GET {{ url_for('health') }}</code>. Ответ <code>{"status":"ok"}</code>.</p>
+        {% if public_api_url %}
+        <p class="api-public">Внешний API доступен по <code>POST {{ public_api_url }}</code> с заголовком <code>Authorization: Bearer …</code>. Ответы <code>401</code> и <code>429</code> означают, что нужен действующий токен или превышен лимит запросов соответственно.</p>
+        {% endif %}
       </div>
     </details>
 
