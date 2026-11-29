@@ -92,6 +92,7 @@
         <p class="api-health">Для проверки доступности используйте <code>GET {{ url_for('health') }}</code>. Ответ <code>{"status":"ok"}</code>.</p>
         {% if public_api_url %}
         <p class="api-public">Внешний API доступен по <code>POST {{ public_api_url }}</code> с заголовком <code>Authorization: Bearer …</code>. Ответы <code>401</code> и <code>429</code> означают, что нужен действующий токен или превышен лимит запросов соответственно.</p>
+        <p class="api-public">В программном клиенте укажите <code>User-Agent</code> с именем приложения, например <code>MyApp/1.0</code>.</p>
         {% endif %}
       </div>
     </details>
