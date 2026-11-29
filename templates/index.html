@@ -11,7 +11,10 @@
   <main class="workspace">
     <header class="intro">
       <h1>HTML <span class="arrow">→</span> PDF</h1>
-      <p>Вставьте HTML или загрузите файл, чтобы создать PDF.</p>
+      <div class="intro-links">
+        <p>Вставьте HTML или загрузите файл, чтобы создать PDF.</p>
+        <a id="show-api" href="#api">API <span aria-hidden="true">↓</span></a>
+      </div>
     </header>
 
     <div class="panels">
@@ -50,7 +53,20 @@
       </section>
     </div>
 
-    <noscript>Для предпросмотра и скачивания PDF включите JavaScript.</noscript>
+    <details class="api-panel" id="api">
+      <summary>Вызов через API <code>POST {{ url_for('render') }}</code></summary>
+      <div class="api-content">
+        <p>Отправьте содержимое <code>document.html</code> в UTF-8. Ответ <code>application/pdf</code> сохранится в <code>document.pdf</code>.</p>
+        <pre id="api-example" hidden><code id="api-command"></code></pre>
+        <div class="api-actions">
+          <button id="copy-api-command" class="button button-secondary" type="button" hidden>Скопировать команду</button>
+          <span id="api-status" role="status"></span>
+        </div>
+        <p class="api-note">Если PowerShell распознаёт <code>curl</code> как псевдоним, используйте <code>curl.exe</code>.</p>
+      </div>
+    </details>
+
+    <noscript>Включите JavaScript для предпросмотра, скачивания PDF и примера команды API.</noscript>
   </main>
 </body>
 </html>

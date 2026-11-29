@@ -29,6 +29,10 @@ const previewMessage = document.querySelector('#preview-message');
 const pdfActions = document.querySelector('#pdf-actions');
 const openPdf = document.querySelector('#open-pdf');
 const download = document.querySelector('#download');
+const apiExample = document.querySelector('#api-example');
+const apiCommand = document.querySelector('#api-command');
+const copyApiCommand = document.querySelector('#copy-api-command');
+const apiStatus = document.querySelector('#api-status');
 const maxBytes = Number(form.dataset.maxBytes);
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
@@ -158,3 +162,25 @@ form.addEventListener('submit', async (event) => {
 });
 
 useSource(example);
+
+const renderUrl = new URL(form.dataset.renderUrl, window.location.href).href.replaceAll("'", "%27");
+apiCommand.textContent = `curl -fsS '${renderUrl}' -H "Content-Type: text/html; charset=utf-8" --data-binary "@document.html" -o "document.pdf"`;
+apiExample.hidden = false;
+copyApiCommand.hidden = false;
+
+document.querySelector('#show-api').addEventListener('click', () => {
+  document.querySelector('#api').open = true;
+});
+copyApiCommand.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(apiCommand.textContent);
+    apiStatus.textContent = 'Команда скопирована.';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(apiCommand);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    apiStatus.textContent = 'Команда выделена. Скопируйте её вручную.';
+  }
+});
