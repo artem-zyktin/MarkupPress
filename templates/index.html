@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTML → PDF</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='editor.js') }}" defer></script>
+</head>
+<body>
+  <main class="workspace">
+    <header class="intro">
+      <h1>HTML <span class="arrow">→</span> PDF</h1>
+      <p>Вставьте HTML или загрузите файл, чтобы создать PDF.</p>
+    </header>
+
+    <div class="panels">
+      <form class="panel source-panel" id="editor" data-render-url="{{ url_for('render') }}" data-max-bytes="{{ max_bytes }}">
+        <div class="panel-header">
+          <h2><label for="source">Исходный HTML</label></h2>
+          <div class="actions">
+            <button id="load-example" class="button button-quiet" type="button">Пример</button>
+            <button id="choose-file" class="button button-secondary" type="button">Открыть файл</button>
+            <input id="file" type="file" accept=".html,.htm,text/html" hidden>
+          </div>
+        </div>
+        <textarea id="source" aria-describedby="source-size" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Вставьте HTML…"></textarea>
+        <div class="panel-footer">
+          <span id="source-size" class="file-size"></span>
+          <button id="generate" class="button button-primary" type="submit">Создать PDF <span aria-hidden="true">↗</span></button>
+          <p id="status" class="status" role="status" aria-atomic="true"></p>
+        </div>
+      </form>
+
+      <section class="panel preview-panel" aria-labelledby="preview-title">
+        <div class="panel-header">
+          <h2 id="preview-title">Предпросмотр</h2>
+          <div id="pdf-actions" class="actions" hidden>
+            <a id="open-pdf" class="button button-quiet" target="_blank" rel="noopener">Открыть PDF</a>
+            <a id="download" class="button button-secondary" download="document.pdf">Скачать PDF</a>
+          </div>
+        </div>
+        <div class="preview-body">
+          <div id="placeholder" class="placeholder">
+            <span class="paper" aria-hidden="true"><i></i></span>
+            <p id="preview-message">Здесь появится готовый документ</p>
+          </div>
+          <iframe id="preview" title="Предпросмотр PDF" hidden></iframe>
+        </div>
+      </section>
+    </div>
+
+    <noscript>Для предпросмотра и скачивания PDF включите JavaScript.</noscript>
+  </main>
+</body>
+</html>
