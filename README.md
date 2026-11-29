@@ -8,11 +8,10 @@ Paste HTML, upload a UTF-8 HTML file, or start with the built-in example. Select
 
 ## Public API
 
-Send raw UTF-8 HTML to `POST https://pdf.zyktin.com/api/render` with `Content-Type: text/html; charset=utf-8`. The service returns the PDF in the response body.
+Send raw UTF-8 HTML to `POST https://zyktin.com/api/pdf-render` with `Content-Type: text/html; charset=utf-8`. The service returns the PDF in the response body.
 
 ~~~sh
-curl -fsS -X POST 'https://pdf.zyktin.com/api/render' \
-  -A 'MyApp/1.0' \
+curl -fsS -X POST 'https://zyktin.com/api/pdf-render' \
   -H 'Content-Type: text/html; charset=utf-8' \
   --data-binary @document.html \
   -o document.pdf
@@ -31,8 +30,6 @@ You can put CSS in a `<style>` element and set print options with `@page`. Embed
 
 The public service accepts up to 10 requests per minute across all clients, with at least six seconds between admitted requests and one active render at a time. After a `429` response, wait for the interval in `Retry-After` before retrying. The rendering timeout is 10 seconds. On the public deployment, each render worker has a 384 MiB address-space limit.
 
-Set a descriptive `User-Agent` header when integrating from a script or HTTP library. The edge may reject default clients such as `Python-urllib`.
-
 ## Run locally
 
 Install Docker with Compose and run the following commands from the project directory.
@@ -46,13 +43,9 @@ Open `http://127.0.0.1:8000/` for the local editor. Send test render requests to
 
 ## Public deployment
 
-~~~sh
-docker compose -f compose.yaml -f compose.public.yaml up -d --build --wait
-~~~
+The Compose command above starts both the renderer and the Nginx gateway. Caddy routes the editor and API paths on the same site to the gateway on loopback. Nginx enforces rate, concurrency, and upload limits before forwarding render requests.
 
-The public API uses a Cloudflare-proxied DNS record. Caddy routes the API to the Nginx gateway on loopback. Nginx enforces rate, concurrency, and upload limits before forwarding requests to the renderer. Caddy also routes the editor on the main site, and the browser sends render requests to the public API.
-
-The Caddy configuration is in [deploy/Caddyfile.api](deploy/Caddyfile.api). Define the `pdf-editor` snippet before importing it in the editor site's Caddy block. The API host uses `/config/pdf-api-cloudflare.caddy` for its allowed source addresses and allows browser requests from `https://zyktin.com`. [Cloudflare network ranges](https://www.cloudflare.com/ips/)
+The Caddy configuration is in [deploy/Caddyfile.api](deploy/Caddyfile.api). Define the `pdf-editor` snippet before importing it in the site's Caddy block.
 
 ## License
 

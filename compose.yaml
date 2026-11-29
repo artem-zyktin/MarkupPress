@@ -2,6 +2,11 @@ services:
   pdf-render:
     build: .
     restart: unless-stopped
+    environment:
+      PDF_PUBLIC_API_URL: https://zyktin.com/api/pdf-render
+      PDF_WORKER_MEMORY_BYTES: "402653184"
+    cpus: 2
+    pids_limit: 96
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
       interval: 30s
@@ -12,6 +17,28 @@ services:
       - "127.0.0.1:8000:8000"
     networks:
       - pdf
+
+  api-gateway:
+    image: nginx:1.31.2-alpine@sha256:54f2a904c251d5a34adf545a72d32515a15e08418dae0266e23be2e18c66fefa
+    restart: unless-stopped
+    cpus: 0.5
+    pids_limit: 64
+    command: ["sh", "-ec", "ulimit -v 98304; exec nginx -g 'daemon off;'"]
+    ports:
+      - "127.0.0.1:8001:8080"
+    volumes:
+      - ./deploy/pdf-api.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./static:/usr/share/nginx/html/pdf-render/static:ro
+    networks:
+      - pdf
+    depends_on:
+      pdf-render:
+        condition: service_healthy
+        restart: true
+    logging:
+      options:
+        max-size: "5m"
+        max-file: "2"
 
 networks:
   pdf: {}

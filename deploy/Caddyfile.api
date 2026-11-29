@@ -6,31 +6,5 @@
         path /pdf-render /pdf-render/static/editor.js /pdf-render/static/style.css /pdf-render/static/favicon.png
     }
     reverse_proxy @pdfEditor 127.0.0.1:8001
-}
-
-pdf.zyktin.com {
-    import /config/pdf-api-cloudflare.caddy
-
-    @pdfPreflight {
-        method OPTIONS
-        path /api/render
-        header Origin https://zyktin.com
-        header Access-Control-Request-Method POST
-    }
-
-    route {
-        respond @outside_cloudflare 403
-        header /api/render {
-            Access-Control-Allow-Origin https://zyktin.com
-            Access-Control-Expose-Headers Retry-After
-        }
-        header @pdfPreflight {
-            Access-Control-Allow-Methods POST
-            Access-Control-Allow-Headers Content-Type
-            Access-Control-Max-Age 600
-        }
-        respond @pdfPreflight 204
-        reverse_proxy /api/render 127.0.0.1:8001
-        respond 404
-    }
+    reverse_proxy /api/pdf-render 127.0.0.1:8001
 }
