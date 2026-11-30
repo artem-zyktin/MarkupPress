@@ -39,7 +39,7 @@ Install Docker with Compose and run the following commands from the project dire
 
 ~~~sh
 docker compose up --build -d --wait
-curl -fsS http://127.0.0.1:8000/health
+curl -fsS http://127.0.0.1:8001/health
 ~~~
 
 Open `http://127.0.0.1:8000/` for the local editor. Send test render requests to `POST http://127.0.0.1:8000/render`. A service on the same Docker network can call `http://pdf-render:8000/render`.
@@ -59,7 +59,9 @@ The gateway continues to enforce API limits. Set `PDF_EDITOR_ENABLED=1` and run 
 
 ## Public deployment
 
-The Compose command above starts both the renderer and the Nginx gateway. Caddy routes the editor and API paths on the same site to the gateway on loopback. Nginx enforces rate, concurrency, and upload limits before forwarding render requests.
+The Compose command above starts one container with the renderer and the Nginx gateway. Caddy routes the editor and API paths on the same site to the gateway on loopback. Nginx enforces rate, concurrency, and upload limits before forwarding render requests.
+
+When upgrading from a deployment with a separate `api-gateway` service, add `--remove-orphans` to the first Compose run to release port `8001`.
 
 The Caddy configuration is in [deploy/Caddyfile.api](deploy/Caddyfile.api). Define the `pdf-editor` snippet before importing it in the site's Caddy block.
 
