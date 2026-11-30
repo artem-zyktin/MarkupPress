@@ -3,7 +3,7 @@
   "info": {
     "title": "MarkupPress API",
     "description": "Render HTML and print CSS to PDF.",
-    "version": "0.8.1-alpha"
+    "version": "0.8.2-alpha"
   },
   "servers": [
     {
