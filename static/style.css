@@ -24,7 +24,6 @@ body { margin: 0; }
   font-weight: 750;
   letter-spacing: -.075em;
 }
-.arrow { color: #a23d28; }
 .intro-links { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; }
 .intro p {
   margin: 0;

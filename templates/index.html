@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HTML → PDF</title>
+  <title>MarkupPress — HTML to PDF</title>
   {% set asset_prefix = '/pdf-render' if public else '' %}
   <link rel="icon" type="image/png" sizes="32x32" href="{{ asset_prefix }}{{ url_for('static', filename='favicon.png') }}">
   <link rel="stylesheet" href="{{ asset_prefix }}{{ url_for('static', filename='style.css') }}">
@@ -12,7 +12,7 @@
 <body>
   <main class="workspace">
     <header class="intro">
-      <h1>HTML <span class="arrow">→</span> PDF</h1>
+      <h1>MarkupPress</h1>
       <div class="intro-links">
         <p>Paste HTML or upload an HTML file to create a PDF.</p>
         <a id="show-api" href="#api">API <span aria-hidden="true">↓</span></a>

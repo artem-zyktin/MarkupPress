@@ -3,6 +3,7 @@ services:
     build: .
     restart: unless-stopped
     environment:
+      PDF_EDITOR_ENABLED: "${PDF_EDITOR_ENABLED:-1}"
       PDF_PUBLIC_API_URL: https://zyktin.com/api/pdf-render
       PDF_WORKER_MEMORY_BYTES: "402653184"
     cpus: 2
@@ -23,7 +24,19 @@ services:
     restart: unless-stopped
     cpus: 0.5
     pids_limit: 64
-    command: ["sh", "-ec", "ulimit -v 98304; exec nginx -g 'daemon off;'"]
+    environment:
+      PDF_EDITOR_ENABLED: "${PDF_EDITOR_ENABLED:-1}"
+    command:
+      - sh
+      - -ec
+      - |
+        case "$$PDF_EDITOR_ENABLED" in
+          0|1) ;;
+          *) echo 'PDF_EDITOR_ENABLED must be 0 or 1' >&2; exit 1 ;;
+        esac
+        printf 'set $$pdf_editor_enabled %s;\n' "$$PDF_EDITOR_ENABLED" > /etc/nginx/pdf-editor-mode.conf
+        ulimit -v 98304
+        exec nginx -g 'daemon off;'
     ports:
       - "127.0.0.1:8001:8080"
     volumes:

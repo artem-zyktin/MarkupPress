@@ -1,4 +1,4 @@
-# PDF Render
+# MarkupPress
 
 Convert HTML to PDF from the [web editor](https://zyktin.com/pdf-render) or through the public HTTP API.
 
@@ -43,6 +43,19 @@ curl -fsS http://127.0.0.1:8000/health
 ~~~
 
 Open `http://127.0.0.1:8000/` for the local editor. Send test render requests to `POST http://127.0.0.1:8000/render`. A service on the same Docker network can call `http://pdf-render:8000/render`.
+
+## API-only deployment
+
+To disable the editor and its static assets, set `PDF_EDITOR_ENABLED=0` in the Compose environment.
+
+~~~sh
+PDF_EDITOR_ENABLED=0 docker compose up --build -d --wait
+curl -fsS -H 'Content-Type: text/html; charset=utf-8' --data-binary '<h1>PDF test</h1>' -o test.pdf http://127.0.0.1:8001/api/pdf-render
+~~~
+
+In PowerShell, set `$env:PDF_EDITOR_ENABLED = '0'` before running the Compose command. To keep the setting between shells, add `PDF_EDITOR_ENABLED=0` to the `.env` file beside `compose.yaml`.
+
+The gateway continues to enforce API limits. Set `PDF_EDITOR_ENABLED=1` and run the Compose command again to enable the editor.
 
 ## Public deployment
 

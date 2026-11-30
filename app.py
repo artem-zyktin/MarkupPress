@@ -5,7 +5,8 @@ from flask import Flask, Response, abort, make_response, render_template, reques
 from werkzeug.exceptions import HTTPException
 from rendering import LayoutError, render_pdf
 
-app = Flask(__name__)
+editor_enabled = getenv('PDF_EDITOR_ENABLED', '1') == '1'
+app = Flask(__name__, static_folder='static' if editor_enabled else None)
 app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024
 
 
@@ -17,6 +18,9 @@ def http_error(error):
 @app.get('/')
 @app.get('/pdf-render')
 def index():
+    if not editor_enabled:
+        abort(404)
+
     public_api_url = getenv('PDF_PUBLIC_API_URL')
     public = request.path == '/pdf-render'
     render_url = url_for('render')
