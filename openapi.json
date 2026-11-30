@@ -37,6 +37,11 @@
         "responses": {
           "200": {
             "description": "The generated PDF.",
+            "headers": {
+              "Link": {
+                "$ref": "#/components/headers/ServiceDescription"
+              }
+            },
             "content": {
               "application/pdf": {
                 "schema": {
@@ -66,6 +71,9 @@
               }
             },
             "headers": {
+              "Link": {
+                "$ref": "#/components/headers/ServiceDescription"
+              },
               "Allow": {
                 "description": "The HTTP method accepted by this endpoint.",
                 "schema": {
@@ -135,6 +143,15 @@
     }
   },
   "components": {
+    "headers": {
+      "ServiceDescription": {
+        "description": "A link to the machine-readable OpenAPI specification.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "</api/pdf-render/openapi.json>; rel=\"service-desc\""
+      }
+    },
     "schemas": {
       "Error": {
         "type": "object",

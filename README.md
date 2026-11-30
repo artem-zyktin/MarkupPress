@@ -10,7 +10,7 @@ Paste HTML, upload a UTF-8 HTML file, or start with the built-in example. Select
 
 Send raw UTF-8 HTML to `POST https://zyktin.com/api/pdf-render` with `Content-Type: text/html; charset=utf-8`. The service returns the PDF in the response body.
 
-The [OpenAPI specification](openapi.json) describes the request, response, and errors for client generation. A running gateway serves it at `GET /openapi.json`.
+The [OpenAPI specification](openapi.json) describes the request, response, and errors for client generation. Fetch it with `GET /api/pdf-render/openapi.json`. The render endpoint links to the specification with a `Link` header and `rel="service-desc"` on PDF responses and on `405 Method Not Allowed` responses.
 
 ~~~sh
 curl -fsS -X POST 'https://zyktin.com/api/pdf-render' \
