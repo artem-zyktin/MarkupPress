@@ -3,7 +3,7 @@ from urllib.parse import urlsplit
 
 from flask import Flask, Response, abort, make_response, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
-from rendering import LayoutError, render_pdf
+from rendering import LayoutError, UnsafeXmlError, render_pdf
 
 editor_enabled = getenv('PDF_EDITOR_ENABLED', '1') == '1'
 app = Flask(__name__, static_folder='static' if editor_enabled else None)
@@ -70,6 +70,8 @@ def render():
 
     try:
         pdf = render_pdf(source)
+    except UnsafeXmlError as error:
+        return {'error': str(error)}, 400
     except LayoutError as error:
         return {'error': str(error)}, 422
     return Response(pdf, mimetype='application/pdf', headers={'Cache-Control': 'no-store'})

@@ -1,14 +1,67 @@
 from math import ceil, isfinite
+from xml.parsers import expat
 
 from weasyprint import CSS, HTML
 from weasyprint.css import find_stylesheets
 from weasyprint.css.counters import CounterStyle
 from weasyprint.text.fonts import FontConfiguration
-from weasyprint.urls import URLFetcher
+from weasyprint.urls import FatalURLFetchingError, URLFetcher, URLFetcherResponse
 
 
 class LayoutError(Exception):
     pass
+
+
+class UnsafeXmlError(ValueError):
+    pass
+
+
+class _ForbiddenDtd(FatalURLFetchingError):
+    pass
+
+
+class _XmlRootReached(Exception):
+    pass
+
+
+_XML_DTD_MESSAGE = 'Embedded XML resources must not contain a DTD.'
+
+
+def _reject_dtd(*_):
+    raise _ForbiddenDtd
+
+
+def _stop_at_xml_root(*_):
+    raise _XmlRootReached
+
+
+class _RenderURLFetcher(URLFetcher):
+    def __init__(self):
+        super().__init__(allowed_protocols=('data',))
+        self.blocked_dtd = False
+
+    def fetch(self, url, headers=None):
+        response = super().fetch(url, headers)
+        try:
+            data = response.read()
+        finally:
+            response.close()
+
+        # WeasyPrint can try XML parsing even for images with a different MIME
+        # type. Check the decoded bytes before the renderer can consume them.
+        parser = expat.ParserCreate()
+        parser.StartDoctypeDeclHandler = _reject_dtd
+        parser.StartElementHandler = _stop_at_xml_root
+        try:
+            parser.Parse(data, True)
+        except _ForbiddenDtd:
+            self.blocked_dtd = True
+            raise
+        except (_XmlRootReached, expat.ExpatError):
+            # XML declarations precede the root. Non-XML assets can be passed
+            # through once the parser has ruled out a well-formed prolog.
+            pass
+        return URLFetcherResponse(response.url, data, response.headers, response.status)
 
 
 def _right_edge(root):
@@ -36,8 +89,19 @@ def _has_author_page_rules(html, font_config):
 
 
 def render_pdf(source):
-    fetcher = URLFetcher(allowed_protocols=('data',))
-    html = HTML(string=source, url_fetcher=fetcher)
+    fetcher = _RenderURLFetcher()
+    try:
+        pdf = _render_pdf(HTML(string=source, url_fetcher=fetcher))
+    except _ForbiddenDtd:
+        raise UnsafeXmlError(_XML_DTD_MESSAGE) from None
+
+    # Drawing an SVG can catch errors from images nested inside that SVG.
+    if fetcher.blocked_dtd:
+        raise UnsafeXmlError(_XML_DTD_MESSAGE)
+    return pdf
+
+
+def _render_pdf(html):
     font_config = FontConfiguration()
     cache = {}
     document = html.render(font_config=font_config, cache=cache)

@@ -1,0 +1,153 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MarkupPress API",
+    "description": "Render HTML and print CSS to PDF.",
+    "version": "0.8.0-alpha"
+  },
+  "servers": [
+    {
+      "url": "https://zyktin.com",
+      "description": "Public MarkupPress service"
+    },
+    {
+      "url": "http://127.0.0.1:8001",
+      "description": "Local Docker gateway"
+    }
+  ],
+  "paths": {
+    "/api/pdf-render": {
+      "post": {
+        "operationId": "renderPdf",
+        "summary": "Render HTML to PDF",
+        "description": "The public service allows up to 10 requests per minute across all clients, with at least six seconds between admitted requests and one active render at a time. Embedded assets can use data URLs. Network and filesystem resource loading is blocked.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "description": "Raw UTF-8 HTML up to 5 MiB.",
+          "content": {
+            "text/html": {
+              "schema": {
+                "type": "string"
+              },
+              "example": "<!doctype html><html lang=\"en\"><title>Example</title><h1>Hello, PDF</h1></html>"
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The generated PDF.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty HTML, invalid UTF-8, or a DTD in an embedded XML resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "The endpoint requires POST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Allow": {
+                "description": "The HTTP method accepted by this endpoint.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "POST"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds 5 MiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request must use the text/html media type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The content is too wide to fit automatically.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The request rate or concurrency limit was reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Number of seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "example": 6
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unexpected server or gateway error."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Human-readable error message."
+          }
+        }
+      }
+    }
+  }
+}

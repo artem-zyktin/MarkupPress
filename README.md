@@ -10,6 +10,8 @@ Paste HTML, upload a UTF-8 HTML file, or start with the built-in example. Select
 
 Send raw UTF-8 HTML to `POST https://zyktin.com/api/pdf-render` with `Content-Type: text/html; charset=utf-8`. The service returns the PDF in the response body.
 
+The [OpenAPI specification](openapi.json) describes the request, response, and errors for client generation. A running gateway serves it at `GET /openapi.json`.
+
 ~~~sh
 curl -fsS -X POST 'https://zyktin.com/api/pdf-render' \
   -H 'Content-Type: text/html; charset=utf-8' \
@@ -17,21 +19,28 @@ curl -fsS -X POST 'https://zyktin.com/api/pdf-render' \
   -o document.pdf
 ~~~
 
-You can put CSS in a `<style>` element and set print options with `@page`. Embed images and fonts as `data:` URLs. The renderer accepts embedded assets and blocks network and filesystem resource loading. The Docker image includes DejaVu fonts with Cyrillic coverage.
+You can put CSS in a `<style>` element and set print options with `@page`. Embed images and fonts as `data:` URLs. The Docker image includes DejaVu fonts with Cyrillic coverage.
 
 | Status | Meaning |
 | --- | --- |
 | `200` | PDF in the response body with media type `application/pdf` |
-| `400` | Empty HTML or invalid UTF-8 |
+| `400` | Empty HTML, invalid UTF-8, or an embedded XML resource with a DTD |
 | `405` | The endpoint requires `POST` |
 | `413` | The request body exceeds 5 MiB |
 | `415` | The request must use the `text/html` media type |
 | `422` | The content is too wide to fit automatically |
 | `429` | The public rate or concurrency limit was reached |
 
-The public service accepts up to 10 requests per minute across all clients, with at least six seconds between admitted requests and one active render at a time. After a `429` response, wait for the interval in `Retry-After` before retrying. The rendering timeout is 10 seconds. On the public deployment, each render worker has a 384 MiB address-space limit.
-
 Print rules in the submitted CSS control page size, margins, and breaks. If the document has no `@page` rule and content would extend beyond the sheet, the renderer fits the layout to the page width while preserving pagination.
+
+## Security
+
+- **Request validation.** The API accepts only `POST` with UTF-8 HTML sent as `text/html`. Nginx and the app enforce a 5 MiB request body limit.
+- **Rate and concurrency limits.** The gateway allows up to 10 requests per minute across all clients, with at least six seconds between admitted requests and one active render at a time. A `429` response includes `Retry-After` in seconds.
+- **Resource loading.** The renderer accepts embedded resources through `data:` URLs. It blocks requests for network resources and local files.
+- **XML entity protection.** Embedded XML, including SVG images, is checked for a DTD before the renderer parses it. Requests with a DTD in an embedded resource receive `400`. This prevents DTD-based entity expansion (Billion Laughs) and external entity resolution (XXE) through these resources. The standard HTML doctype remains supported.
+- **Resource limits.** Gunicorn sets a 10-second worker timeout. The default Compose configuration limits each render worker to 384 MiB of address space, and caps the container at two CPUs and 96 processes or threads in total. The application and gateway run under an unprivileged account.
+- **Browser and cache controls.** The editor uses a Content Security Policy to restrict scripts, styles, images, and network connections. PDF responses use `Cache-Control: no-store`.
 
 ## Run locally
 

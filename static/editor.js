@@ -133,6 +133,11 @@ form.addEventListener('submit', async (event) => {
       headers: { 'Content-Type': 'text/html; charset=utf-8' },
       body: html,
     });
+    if (response.status === 400) {
+      const issue = await response.json().catch(() => null);
+      showStatus(issue?.error || 'Could not read the document. Check the HTML and try again.', true);
+      return;
+    }
     if (response.status === 413) {
       showStatus('The HTML exceeds ' + limitLabel + '.', true);
       return;
