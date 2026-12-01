@@ -14,7 +14,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py rendering.py gunicorn.conf.py openapi.json ./
 COPY templates/ templates/
 COPY static/ static/
-COPY deploy/nginx.conf deploy/pdf-api.conf deploy/start.sh deploy/
+COPY deploy/configure_openapi.py deploy/nginx.conf deploy/pdf-api.conf deploy/start.sh deploy/
 
 USER renderer
 EXPOSE 8000 8080

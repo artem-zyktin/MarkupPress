@@ -10,6 +10,8 @@ esac
 install -d -m 700 /tmp/markuppress-nginx
 printf 'set $pdf_editor_enabled %s;\n' "$PDF_EDITOR_ENABLED" > /tmp/markuppress-nginx/editor-mode.conf
 
+python deploy/configure_openapi.py > /tmp/markuppress-nginx/openapi.json
+
 gunicorn --config gunicorn.conf.py app:app &
 renderer_pid=$!
 (

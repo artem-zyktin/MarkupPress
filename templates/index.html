@@ -20,7 +20,7 @@
     </header>
 
     <div class="panels">
-      <form class="panel source-panel" id="editor" data-render-url="{{ render_url }}" data-max-bytes="{{ max_bytes }}">
+      <form class="panel source-panel" id="editor" data-render-url="{{ render_path }}" data-max-bytes="{{ max_bytes }}">
         <div class="panel-header">
           <h2><label for="source">Source HTML</label></h2>
           <div class="actions">
@@ -96,8 +96,8 @@
         {% if not public %}
         <p class="api-health">Use <code>GET {{ url_for('health') }}</code> to check availability. It returns <code>{"status":"ok"}</code>.</p>
         {% endif %}
-        {% if public_api_url %}
-        <p class="api-public">The public <code>POST {{ public_api_url }}</code> accepts up to 10 requests per minute across all clients. If you receive <code>429</code>, wait 6 seconds before retrying.</p>
+        {% if public %}
+        <p class="api-public"><code>POST {{ public_api_url or render_path }}</code> accepts up to 10 requests per minute across all clients. If you receive <code>429</code>, wait 6 seconds before retrying.</p>
         {% endif %}
       </div>
     </details>
@@ -105,7 +105,9 @@
     <noscript>Enable JavaScript to preview and download PDFs and view the API command.</noscript>
     <footer class="page-footer">
       <p>You retain any rights you have in your HTML and generated PDFs. The service operator claims no ownership of them. Third-party rights still apply.</p>
-      <a href="https://zyktin.com/" rel="author">Artem Zyktin</a>
+      {% if author_url %}
+      <a href="{{ author_url }}" rel="author">Artem Zyktin</a>
+      {% endif %}
     </footer>
   </main>
 </body>

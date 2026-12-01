@@ -1,6 +1,6 @@
 # MarkupPress
 
-Convert HTML to PDF from the [web editor](https://zyktin.com/pdf-render) or through the public HTTP API.
+Convert HTML to PDF through a web editor or an HTTP API.
 
 ## Web editor
 
@@ -8,12 +8,12 @@ Paste HTML, upload a UTF-8 HTML file, or start with the built-in example. Select
 
 ## Public API
 
-Send raw UTF-8 HTML to `POST https://zyktin.com/api/pdf-render` with `Content-Type: text/html; charset=utf-8`. The service returns the PDF in the response body.
+Send raw UTF-8 HTML to `POST /api/pdf-render` with `Content-Type: text/html; charset=utf-8`. The service returns the PDF in the response body.
 
-The [OpenAPI specification](openapi.json) describes the request, response, and errors for client generation. Fetch it with `GET /api/pdf-render/openapi.json`. The render endpoint links to the specification with a `Link` header and `rel="service-desc"` on PDF responses and on `405 Method Not Allowed` responses.
+The [OpenAPI specification](openapi.json) describes the request, response, and errors for client generation. Fetch it with `GET /api/pdf-render/openapi.json`. The render endpoint links to the specification with a `Link` header and `rel="service-desc"` on PDF responses and on `405 Method Not Allowed` responses. When generating a client from the repository file, set the base URL to your gateway.
 
 ~~~sh
-curl -fsS -X POST 'https://zyktin.com/api/pdf-render' \
+curl -fsS -X POST 'http://127.0.0.1:8001/api/pdf-render' \
   -H 'Content-Type: text/html; charset=utf-8' \
   --data-binary @document.html \
   -o document.pdf
@@ -51,7 +51,7 @@ docker compose up --build -d --wait
 curl -fsS http://127.0.0.1:8001/health
 ~~~
 
-Open `http://127.0.0.1:8000/` for the local editor. Send test render requests to `POST http://127.0.0.1:8000/render`. A service on the same Docker network can call `http://pdf-render:8000/render`.
+Open `http://127.0.0.1:8001/pdf-render` for the editor through the gateway or `http://127.0.0.1:8000/` for the direct local editor. Send test render requests to `POST http://127.0.0.1:8000/render`. A service on the same Docker network can call `http://pdf-render:8000/render`.
 
 ## API-only deployment
 
@@ -69,6 +69,13 @@ The gateway continues to enforce API limits. Set `PDF_EDITOR_ENABLED=1` and run 
 ## Public deployment
 
 The Compose command above starts one container with the renderer and the Nginx gateway. Caddy routes the editor and API paths on the same site to the gateway on loopback. Nginx enforces rate, concurrency, and upload limits before forwarding render requests.
+
+To show your deployment URL in the served OpenAPI document and the editor's API notes, set `PDF_PUBLIC_API_URL` in a local `.env` file. Set `PDF_AUTHOR_URL` to show an author link in the footer.
+
+~~~dotenv
+PDF_PUBLIC_API_URL=https://example.com/api/pdf-render
+PDF_AUTHOR_URL=https://example.com/
+~~~
 
 When upgrading from a deployment with a separate `api-gateway` service, add `--remove-orphans` to the first Compose run to release port `8001`.
 

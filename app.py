@@ -1,5 +1,4 @@
 from os import getenv
-from urllib.parse import urlsplit
 
 from flask import Flask, Response, abort, make_response, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
@@ -21,30 +20,20 @@ def index():
     if not editor_enabled:
         abort(404)
 
-    public_api_url = getenv('PDF_PUBLIC_API_URL')
     public = request.path == '/pdf-render'
-    render_url = url_for('render')
-    render_path = render_url
-    connect_sources = "'self'"
-    if public:
-        if not public_api_url:
-            abort(404)
-        public_endpoint = urlsplit(public_api_url)
-        render_url = public_api_url
-        render_path = public_endpoint.path
-        connect_sources += f' {public_endpoint.scheme}://{public_endpoint.netloc}'
+    render_path = '/api/pdf-render' if public else url_for('render')
 
     response = make_response(render_template(
         'index.html',
         max_bytes=app.config['MAX_CONTENT_LENGTH'],
         public=public,
-        public_api_url=public_api_url,
-        render_url=render_url,
+        public_api_url=getenv('PDF_PUBLIC_API_URL'),
+        author_url=getenv('PDF_AUTHOR_URL'),
         render_path=render_path,
     ))
     response.headers['Content-Security-Policy'] = (
         "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
-        f"connect-src {connect_sources}; "
+        "connect-src 'self'; "
         "frame-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     )
     return response

@@ -5,7 +5,8 @@ services:
     init: true
     environment:
       PDF_EDITOR_ENABLED: "${PDF_EDITOR_ENABLED:-1}"
-      PDF_PUBLIC_API_URL: https://zyktin.com/api/pdf-render
+      PDF_PUBLIC_API_URL: "${PDF_PUBLIC_API_URL:-}"
+      PDF_AUTHOR_URL: "${PDF_AUTHOR_URL:-}"
       PDF_WORKER_MEMORY_BYTES: "402653184"
     cpus: 2
     pids_limit: 96
